@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import art1 from "../assets/art1.jpg";
@@ -54,13 +54,41 @@ function ArtSocialIcon({ name }) {
 
 function ArtPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const dragStartX = useRef(null);
+
+  const moveSlide = (direction) => {
+    setCurrentSlide((slide) =>
+      Math.max(0, Math.min(slide + direction, paintingSlides.length - 1))
+    );
+  };
+
+  const handlePointerDown = (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    dragStartX.current = event.clientX;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const handlePointerUp = (event) => {
+    if (dragStartX.current === null) return;
+
+    const distance = event.clientX - dragStartX.current;
+    dragStartX.current = null;
+
+    if (Math.abs(distance) > 50) {
+      moveSlide(distance < 0 ? 1 : -1);
+    }
+  };
+
+  const handlePointerCancel = () => {
+    dragStartX.current = null;
+  };
 
   return (
     <section className="section section-shell art-section" id="art">
       <motion.div
         className="section-label"
         initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.45 }}
       >
@@ -98,12 +126,17 @@ function ArtPage() {
             aria-label="Previous paintings"
             className="art-slider-arrow"
             disabled={currentSlide === 0}
-            onClick={() => setCurrentSlide((slide) => slide - 1)}
+            onClick={() => moveSlide(-1)}
             type="button"
           >
             <ChevronLeft aria-hidden="true" size={20} />
           </button>
-          <div className="art-slider-viewport">
+          <div
+            className="art-slider-viewport"
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+          >
             <div
               className="art-slider-track"
               style={{ transform: `translateX(-${currentSlide * 100}%)` }}
@@ -119,7 +152,7 @@ function ArtPage() {
                       className="artwork-card"
                       key={painting.title}
                       initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                      whileInView={{ opacity: 1, y: 0 }}
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.08 }}
                     >
@@ -127,6 +160,7 @@ function ArtPage() {
                         src={painting.image}
                         alt={painting.alt}
                         loading="lazy"
+                        draggable="false"
                       />
                     </motion.figure>
                   ))}
@@ -138,7 +172,7 @@ function ArtPage() {
             aria-label="Next paintings"
             className="art-slider-arrow"
             disabled={currentSlide === paintingSlides.length - 1}
-            onClick={() => setCurrentSlide((slide) => slide + 1)}
+            onClick={() => moveSlide(1)}
             type="button"
           >
             <ChevronRight aria-hidden="true" size={20} />

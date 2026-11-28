@@ -92,6 +92,7 @@
   display: none;
   background: none;
   border: 0;
+  color: #fff;
   cursor: pointer;
 }
 
@@ -715,6 +716,13 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.art-slider-viewport:active {
+  cursor: grabbing;
 }
 
 .art-slider-track {
@@ -1158,8 +1166,10 @@
     align-items: stretch;
     gap: 0;
     margin-left: 0;
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
+    z-index: 11;
+    background: #191a16;
+    border-bottom: 1px solid rgba(241, 240, 233, 0.16);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
     opacity: 0;
     pointer-events: none;
     transform: translateY(-8px);
