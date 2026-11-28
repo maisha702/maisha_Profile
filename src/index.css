@@ -1,0 +1,13 @@
+:root {
+  background: #11120f;
+  color: #f1f0e9;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  background: #11120f;
+  color: #f1f0e9;
+}
