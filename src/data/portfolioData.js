@@ -8,7 +8,7 @@ export const personalInfo = {
   github: "https://github.com/maisha702",
   portfolio: "https://maisha-tabassum.vercel.app",
   introduction:
-    "I’m a Computer Science and Engineering graduate who enjoys building digital experiences, developing Shopify solutions, and exploring the possibilities of AI and Machine Learning.",
+    "I’m a Computer Science and Engineering graduate who builds responsive web experiences, develops Shopify solutions, and conducts A/B testing to improve digital performance. I also explore AI and Machine Learning through predictive modeling, data analysis, feature engineering, and training practical models for real-world problems.",
   about:
     "I’m a developer with experience in frontend development, Shopify-based applications, and A/B testing. At Echologyx, I work on frontend solutions and collaborate with international clients to turn requirements into effective digital experiences. Outside software development, I run creARTive by Maisha, my online art business, where creativity meets entrepreneurship."
 };
@@ -98,16 +98,6 @@ export const projects = [
       "A fully responsive e-commerce website designed to showcase and sell artworks online.",
     technologies: ["React.js", "Tailwind CSS"],
     github: "https://github.com/maisha702/my-art-website",
-    featured: false
-  },
-  {
-    number: "05",
-    title: "Personal Portfolio Website",
-    category: "Web Development",
-    description:
-      "A personal portfolio website created to showcase qualifications, skills, and projects.",
-    technologies: ["React.js", "Tailwind CSS"],
-    github: "https://github.com/maisha702/my-portfolio",
     featured: false
   }
 ];

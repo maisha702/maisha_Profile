@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import art1 from "../assets/art1.jpg";
@@ -54,21 +54,52 @@ function ArtSocialIcon({ name }) {
 
 function ArtPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [mobileIndex, setMobileIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
   const dragStartX = useRef(null);
+  const viewportRef = useRef(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 620px)");
+    const updateIsMobile = () => setIsMobile(mediaQuery.matches);
+
+    updateIsMobile();
+    mediaQuery.addEventListener("change", updateIsMobile);
+    return () => mediaQuery.removeEventListener("change", updateIsMobile);
+  }, []);
 
   const moveSlide = (direction) => {
+    if (isMobile) {
+      const nextIndex = Math.max(
+        0,
+        Math.min(mobileIndex + direction, paintings.length - 1)
+      );
+      const nextPainting =
+        viewportRef.current?.querySelectorAll(".artwork-card")[nextIndex];
+
+      nextPainting?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "start"
+      });
+      setMobileIndex(nextIndex);
+      return;
+    }
+
     setCurrentSlide((slide) =>
       Math.max(0, Math.min(slide + direction, paintingSlides.length - 1))
     );
   };
 
   const handlePointerDown = (event) => {
+    if (isMobile) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     dragStartX.current = event.clientX;
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const handlePointerUp = (event) => {
+    if (isMobile) return;
     if (dragStartX.current === null) return;
 
     const distance = event.clientX - dragStartX.current;
@@ -81,6 +112,18 @@ function ArtPage() {
 
   const handlePointerCancel = () => {
     dragStartX.current = null;
+  };
+
+  const handleMobileScroll = () => {
+    if (!isMobile || !viewportRef.current) return;
+    const viewport = viewportRef.current;
+    const firstCard = viewport.querySelector(".artwork-card");
+    if (!firstCard) return;
+
+    const track = viewport.querySelector(".art-slider-track");
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+    const cardStep = firstCard.getBoundingClientRect().width + gap;
+    setMobileIndex(Math.round(viewport.scrollLeft / cardStep));
   };
 
   return (
@@ -125,7 +168,7 @@ function ArtPage() {
           <button
             aria-label="Previous paintings"
             className="art-slider-arrow"
-            disabled={currentSlide === 0}
+            disabled={isMobile ? mobileIndex === 0 : currentSlide === 0}
             onClick={() => moveSlide(-1)}
             type="button"
           >
@@ -133,9 +176,11 @@ function ArtPage() {
           </button>
           <div
             className="art-slider-viewport"
+            onScroll={handleMobileScroll}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerCancel}
+            ref={viewportRef}
           >
             <div
               className="art-slider-track"
@@ -143,7 +188,7 @@ function ArtPage() {
             >
               {paintingSlides.map((slide, slideIndex) => (
                 <div
-                  aria-hidden={currentSlide !== slideIndex}
+                  aria-hidden={!isMobile && currentSlide !== slideIndex}
                   className="art-gallery-slide"
                   key={slideIndex}
                 >
@@ -171,7 +216,11 @@ function ArtPage() {
           <button
             aria-label="Next paintings"
             className="art-slider-arrow"
-            disabled={currentSlide === paintingSlides.length - 1}
+            disabled={
+              isMobile
+                ? mobileIndex === paintings.length - 1
+                : currentSlide === paintingSlides.length - 1
+            }
             onClick={() => moveSlide(1)}
             type="button"
           >
