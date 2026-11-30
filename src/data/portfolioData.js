@@ -36,7 +36,7 @@ export const experiences = [
     ]
   },
   {
-    role: "Software Engineering Intern",
+    role: "Intern Software Engineer",
     company: "Echologyx Ltd.",
     period: "February 2026 — May 2026",
     type: "Internship",
